@@ -1,0 +1,17 @@
+{{define "title"}}Register{{end}}
+
+{{define "main"}}
+    <section class="card register">
+        <form class="form" method="post">
+            <div class="form__row">
+                <label class="form__label" for="name">Name</label>
+                <input autofocus class="form__input" id="name" name="name" size="1" spellcheck="false" />
+            </div>
+            <div class="form__row">
+                <label class="form__label" for="password">Password</label>
+                <input class="form__input" id="password" name="password" size="1" type="password" />
+            </div>
+            <button class="button">Register</button>
+        </form>
+    </section>
+{{end}}

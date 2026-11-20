@@ -1,0 +1,48 @@
+{{define "title"}}Home{{end}}
+
+{{define "action"}}
+    <button class="button" command="show-modal" commandfor="add-modal">Add</button>
+{{end}}
+
+{{define "main"}}
+    <section class="clients">
+        {{range .Clients}}
+            <div class="card client" data-email="{{.Email}}" data-link="{{vless .ID}}">
+                <header class="card__header">
+                    <p>{{.Email}}</p>
+                    <div class="client__traffic">
+                        <div>↓ {{scale .Down}}</div>
+                        <div>↑ {{scale .Up}}</div>
+                    </div>
+                </header>
+                <div class="buttons">
+                    <button class="button client__copy">Copy</button>
+                    <button class="button button--red client__delete" command="show-modal" commandfor="delete-modal">Delete</button>
+                </div>
+            </div>
+        {{end}}
+    </section>
+    <dialog class="modal" closedby="any" id="add-modal">
+        <form class="form" method="post" novalidate>
+            <div class="form__row">
+                <label class="form__label" for="email">Email</label>
+                <input class="form__input" id="email" name="email" size="1" spellcheck="false" />
+            </div>
+            <div class="buttons">
+                <button class="button">Add</button>
+                <button class="button" command="close" commandfor="add-modal" type="button">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="modal" closedby="any" id="delete-modal">
+        <p>Are you sure?</p>
+        <form method="post">
+            <input name="_method" type="hidden" value="DELETE" />
+            <input name="email" type="hidden" />
+            <div class="buttons">
+                <button class="button button--red">Yes</button>
+                <button class="button" command="close" commandfor="delete-modal" type="button">No</button>
+            </div>
+        </form>
+    </dialog>
+{{end}}
