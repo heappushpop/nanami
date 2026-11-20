@@ -1,0 +1,19 @@
+{{define "title"}}Login{{end}}
+
+{{define "main"}}
+    <section class="card login">
+        <form class="form" method="post">
+            <div class="form__row">
+                <label class="form__label" for="name">Name</label>
+                <input autofocus class="form__input" id="name" name="name" size="1" spellcheck="false" />
+            </div>
+            <div class="form__row">
+                <label class="form__label" for="password">Password</label>
+                <input class="form__input" id="password" name="password" size="1" type="password" />
+            </div>
+            <div class="form__buttons">
+                <button class="button">Login</button>
+            </div>
+        </form>
+    </section>
+{{end}}
