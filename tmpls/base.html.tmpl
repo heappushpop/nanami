@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-US">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>{{template "title"}}</title>
+        <link href="/static/app.css" rel="stylesheet" />
+        <script src="/static/app.js" type="module"></script>
+    </head>
+    <body>
+        <header class="header">
+            <div class="header__content">
+                <ul class="header__section">
+                    {{if .User}}
+                        <li><a class="header__link {{if eq .Path "/"}}header__link--current{{end}}" href="/">Home</a></li>
+                        <li><a class="header__link {{if eq .Path "/config"}}header__link--current{{end}}" href="/config">Config</a></li>
+                        <li><a class="header__link {{if eq .Path "/register"}}header__link--current{{end}}" href="/register">Register</a></li>
+                    {{else}}
+                        <li><a class="header__link {{if eq .Path "/login"}}header__link--current{{end}}" href="/login">Login</a></li>
+                    {{end}}
+                </ul>
+                <ul class="header__section">
+                    {{if .User}}
+                        <li>{{.User}}</li>
+                        <li><form action="/logout" method="post"><button class="header__link">Logout</button></form></li>
+                    {{end}}
+                </ul>
+            </div>
+        </header>
+        {{if .Flashes}}
+            <ul class="flashes">
+                {{range .Flashes}}
+                    <li>{{.}}</li>
+                {{end}}
+            </ul>
+        {{end}}
+        <main>{{template "main" .}}</main>
+    </body>
+</html>

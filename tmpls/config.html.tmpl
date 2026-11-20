@@ -1,0 +1,15 @@
+{{define "title"}}Config{{end}}
+
+{{define "main"}}
+    <section class="card config">
+        <form class="form" method="post">
+            <div class="form__row">
+                <label class="form__label" for="domain">Domain</label>
+                <input autofocus class="form__input" id="domain" name="domain" size="1" spellcheck="false" value="{{.Config.Domain}}" />
+            </div>
+            <div class="form__buttons">
+                <button class="button">Save</button>
+            </div>
+        </form>
+    </section>
+{{end}}
