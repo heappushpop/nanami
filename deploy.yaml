@@ -1,0 +1,123 @@
+---
+- name: Deploy nanami
+  hosts: all
+  tasks:
+      - name: Update
+        ansible.builtin.apt:
+            autoclean: true
+            autoremove: true
+            install_recommends: false
+            name: curl
+            purge: true
+            state: latest
+            update_cache: true
+            upgrade: full
+        become: true
+
+      - name: Download Caddy's GPG key
+        ansible.builtin.shell: |
+            curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+        args:
+            creates: /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+        become: true
+
+      - name: Add Caddy's repository
+        ansible.builtin.shell: |
+            curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | tee /etc/apt/sources.list.d/caddy-stable.list
+        args:
+            creates: /etc/apt/sources.list.d/caddy-stable.list
+        become: true
+
+      - name: Install Caddy
+        ansible.builtin.apt:
+            install_recommends: false
+            name: caddy
+            state: latest
+            update_cache: true
+        become: true
+
+      - name: Stop caddy.service
+        ansible.builtin.systemd_service:
+            enabled: false
+            name: caddy
+            state: stopped
+        become: true
+
+      - name: Start caddy-api.service
+        ansible.builtin.systemd_service:
+            enabled: true
+            name: caddy-api
+            state: started
+        become: true
+
+      - name: Install Xray
+        ansible.builtin.shell: |
+            bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
+            bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ update-geodata
+
+        become: true
+
+      - name: Add nanami user
+        ansible.builtin.shell: adduser --system nanami
+        become: true
+
+      - name: Copy nanami
+        ansible.builtin.copy:
+            dest: /usr/local/bin/
+            owner: root
+            src: nanami
+        become: true
+
+      - name: Copy nanami.service
+        ansible.builtin.copy:
+            dest: /etc/systemd/system/
+            owner: root
+            src: nanami.service
+        become: true
+
+      - name: Start nanami.service
+        ansible.builtin.systemd_service:
+            daemon_reload: true
+            enabled: true
+            name: nanami
+            state: started
+        become: true
+
+      - name: Replace nftables.conf
+        ansible.builtin.copy:
+            content: |
+                #!/usr/sbin/nft -f
+
+                flush ruleset
+
+                table inet filter {
+                    chain input {
+                        type filter hook input priority filter; policy drop;
+
+                        ct state vmap { established : accept, related : accept, invalid : drop }
+
+                        iifname lo accept
+
+                        tcp dport { 22, 80, 443 } accept
+                    }
+                    chain forward {
+                        type filter hook forward priority filter; policy drop;
+                    }
+                    chain output {
+                        type filter hook output priority filter;
+                    }
+                }
+            dest: /etc/nftables.conf
+            owner: root
+        become: true
+
+      - name: Start nftables.service
+        ansible.builtin.systemd_service:
+            enabled: true
+            name: nftables
+            state: started
+        become: true
+
+      - name: Reboot
+        ansible.builtin.reboot:
+        become: true

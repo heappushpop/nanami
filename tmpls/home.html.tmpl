@@ -1,0 +1,52 @@
+{{define "title"}}Home{{end}}
+
+{{define "js"}}
+    <script src="/static/home.js" type="module"></script>
+{{end}}
+
+{{define "main"}}
+    <section class="new">
+        <button class="button" command="show-modal" commandfor="new-modal">New</button>
+    </section>
+    <section class="clients">
+        {{$domain := .Domain}}
+        {{range .Clients}}
+            <div class="card client" data-email="{{.Email}}" data-link="{{vlessLink $domain .ID}}">
+                <header class="card__header">
+                    <p>{{.Email}}</p>
+                    <div class="client__traffic">
+                        <div>↓ {{scale .Stat.Down}}</div>
+                        <div>↑ {{scale .Stat.Up}}</div>
+                    </div>
+                </header>
+                <div class="client__buttons">
+                    <button class="button client__copy">Copy</button>
+                    <button class="button button--red client__delete" command="show-modal" commandfor="delete-modal">Delete</button>
+                </div>
+            </div>
+        {{end}}
+    </section>
+    <dialog class="modal" closedby="any" id="new-modal">
+        <p>New client</p>
+        <form class="form" method="post" novalidate>
+            <div class="form__row">
+                <label class="form__label" for="email">Email</label>
+                <input class="form__input" id="email" name="email" size="1" spellcheck="false" />
+            </div>
+            <div class="form__buttons">
+                <button class="button">Create</button>
+                <button class="button" command="close" commandfor="new-modal" type="button">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="modal" closedby="any" id="delete-modal">
+        <p>Are you sure?</p>
+        <form>
+            <input name="email" type="hidden" />
+            <div class="form__buttons">
+                <button class="button button--red">Yes</button>
+                <button class="button" command="close" commandfor="delete-modal" type="button">No</button>
+            </div>
+        </form>
+    </dialog>
+{{end}}
